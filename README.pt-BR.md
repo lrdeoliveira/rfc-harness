@@ -235,6 +235,7 @@ Projeto Laravel Sail: a suite roda **dentro do container** (`vendor/bin/sail tes
 | `RALPH_MAX_LIMIT_WAITS` | Esperas consecutivas por limite de uso, por fase (default: 20) |
 | `RALPH_LIMIT_WAIT_DEFAULT` | Fallback de espera em segundos (default: 1800) |
 | `RALPH_LIMIT_BUFFER` | Segundos extras após o reset (default: 60) |
+| `RALPH_LIMIT_POLL` | Intervalo em segundos entre checagens do relógio durante a espera; a espera segue o relógio de parede, então termina logo após o Mac acordar (default: 30) |
 | `RALPH_BASH` | Interpretador Bash 4+ (no macOS, o ralph reexecuta o Bash do Homebrew quando `/bin/bash` é 3.2) |
 
 Durante cada sessão, o ralph exporta `RALPH_ENGINE`, `RALPH_PHASE_TITLE`, `RALPH_PHASE_NUM`, `RALPH_PHASE_TOTAL`, `RALPH_PHASE_ATTEMPT` e `RALPH_PHASE_MAX_ATTEMPTS` — úteis para hooks de notificação (ex.: n8n).

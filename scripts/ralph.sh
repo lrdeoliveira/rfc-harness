@@ -106,6 +106,7 @@
 #   RALPH_MAX_LIMIT_WAITS    esperas consecutivas por limite, por fase (default: 20)
 #   RALPH_LIMIT_WAIT_DEFAULT fallback de espera em segundos (default: 1800)
 #   RALPH_LIMIT_BUFFER       segundos extras apos o reset (default: 60)
+#   RALPH_LIMIT_POLL         intervalo de checagem do relogio na espera (default: 30)
 #   RALPH_BASH               interpretador Bash 4+ (default: Homebrew/paths abaixo)
 #
 # Exportadas para hooks (ex: notify-n8n.sh) durante cada sessao de engine:
@@ -270,10 +271,13 @@ parse_clock_epoch() {
     return 0
   fi
   compact=$(printf '%s' "$human" | tr -d '[:space:]' | tr '[:lower:]' '[:upper:]')
+  # LC_ALL=C: em locale sem AM/PM (pt_BR, por exemplo) o %p do BSD date nao
+  # casa nada e o sufixo e descartado com um aviso — "3:00PM" viraria 03:00.
+  # O " 00" zera os segundos, que o -j herdaria do relogio atual.
   if [[ "$compact" =~ ^[0-9]{1,2}:[0-9]{2}(AM|PM)$ ]]; then
-    date -j -f '%I:%M%p' "$compact" +%s 2>/dev/null || true
+    LC_ALL=C date -j -f '%I:%M%p %S' "$compact 00" +%s 2>/dev/null || true
   elif [[ "$compact" =~ ^[0-9]{1,2}(AM|PM)$ ]]; then
-    date -j -f '%I%p' "$compact" +%s 2>/dev/null || true
+    LC_ALL=C date -j -f '%I%p %M %S' "$compact 00 00" +%s 2>/dev/null || true
   fi
 }
 
@@ -1579,13 +1583,18 @@ wait_for_reset() {
   warn "Espera $LIMIT_WAITS/$MAX_LIMIT_WAITS — aguardando $(format_duration "$wait_secs") ate retomar a MESMA fase..."
 
   META[status]="waiting"
-  local remaining=$wait_secs chunk
+  # O prazo e medido no relogio de parede, nao somando os sleeps: no macOS o
+  # `sleep` nao conta o tempo em repouso, entao "N x sleep 60" pode levar horas
+  # a mais se o Mac dormir. Recalcular a cada volta faz a espera acabar logo
+  # depois que a maquina acorda com o reset ja vencido.
+  local deadline=$((now + wait_secs)) remaining chunk
+  remaining=$wait_secs
   while [ "$remaining" -gt 0 ]; do
-    chunk=60
-    [ "$remaining" -lt 60 ] && chunk=$remaining
+    chunk=${RALPH_LIMIT_POLL:-30}
+    [ "$remaining" -lt "$chunk" ] && chunk=$remaining
     state_meta activity "limite de uso — retomando em $(format_duration "$remaining")"
     sleep "$chunk"
-    remaining=$((remaining - chunk))
+    remaining=$((deadline - $(date +%s)))
     [ "$remaining" -gt 0 ] && log "Retomando em $(format_duration "$remaining")..."
   done
   META[status]="running"

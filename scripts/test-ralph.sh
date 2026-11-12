@@ -1707,6 +1707,52 @@ if case_enabled agy-missing; then
 fi
 
 # ---------------------------------------------------------------------------
+# 47. Limite de uso: horario PM em locale sem AM/PM + espera pelo relogio de parede
+# ---------------------------------------------------------------------------
+if case_enabled limit-clock; then
+  header "47. reset 'resets 3:00pm' em pt_BR + espera que sobrevive ao repouso"
+  d=$(new_case limit-clock)
+  (
+    RALPH_LIB_ONLY=1
+    export RALPH_LIB_ONLY
+    # shellcheck disable=SC1090
+    source "$RALPH" 2>/dev/null
+    set +e
+    # pt_BR nao tem AM/PM: era o locale em que "3:00PM" virava 03:00.
+    export LC_ALL=pt_BR.UTF-8 LC_TIME=pt_BR.UTF-8
+    e=$(parse_clock_epoch "3:00pm")
+    format_epoch "$e" '+%H:%M:%S' > "$d/pm.txt"
+    e=$(parse_clock_epoch "11am")
+    format_epoch "$e" '+%H:%M:%S' > "$d/am.txt"
+  ) 2>"$d/parse.err"
+  assert_eq "15:00:00" "$(cat "$d/pm.txt")" "3:00pm vira 15:00:00 mesmo com LC_TIME=pt_BR"
+  assert_eq "11:00:00" "$(cat "$d/am.txt")" "11am vira 11:00:00"
+
+  (
+    RALPH_LIB_ONLY=1
+    export RALPH_LIB_ONLY
+    # shellcheck disable=SC1090
+    source "$RALPH" 2>/dev/null
+    set +e
+    PHASES_DIR="$d/.phases"; mkdir -p "$PHASES_DIR/state"
+    STATE_FILE="$PHASES_DIR/state/run.tsv"
+    # Relogio falso: cada `sleep` simula o Mac dormindo 10 min.
+    echo 1000000 > "$d/clock"
+    date() {
+      if [ "$*" = "+%s" ]; then cat "$d/clock"; else command date "$@"; fi
+    }
+    sleep() {
+      echo $(( $(cat "$d/clock") + 600 )) > "$d/clock"
+      echo x >> "$d/sleeps"
+    }
+    LIMIT_BUFFER=0
+    wait_for_reset $((1000000 + 1800)) > /dev/null 2>&1
+  )
+  n=$(wc -l < "$d/sleeps" | tr -d ' ')
+  assert_eq 3 "$n" "30 min de espera com o Mac dormindo 10 min por volta = 3 voltas, nao 60"
+fi
+
+# ---------------------------------------------------------------------------
 echo ""
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 if [ "$FAIL" -eq 0 ]; then
