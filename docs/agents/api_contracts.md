@@ -31,7 +31,7 @@ Run present (keys; values illustrative of the code's field set):
 ```json
 {
   "ok": true, "idle": false, "now": 1765100000,
-  "meta": {"project": "rfc-harness-v1", "engine": "claude", "status": "running", "cycle_max": "3", "phase_cur": "2", "gate": "G2"},
+  "meta": {"project": "rfc-harness", "engine": "claude", "status": "running", "cycle_max": "3", "phase_cur": "2", "gate": "G2"},
   "phases": [{"status": "running", "visual": "running", "duration": "4m 10s", "agent_count": 2, "agents": []}],
   "agents": [],
   "run": {"motion": "running", "alive": true, "status": "running", "agents_total": 2, "stop_reason": ""},

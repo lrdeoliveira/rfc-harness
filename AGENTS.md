@@ -74,7 +74,7 @@ scripts/test-ralph.sh
 ralph claude PHASES.md   # run from the project git root
 ```
 
-- `bin/ralph` default `HARNESS=/Volumes/M5SSD/Projetos/rfc-harness-v1`; override with `RALPH_HARNESS`.
+- `bin/ralph` default `HARNESS=/Volumes/M5SSD/Projetos/rfc-harness`; override with `RALPH_HARNESS`.
 - Run state in target project: `.phases/state/{run.tsv,live.tsv,agents.tsv}`, `.phases/logs/`.
 - Ralph gates: G0 engine finished, G1 code written, G2 project tests, G3 independent read-only verifier. One commit per phase.
 - Config env vars: `RALPH_ENGINE`, `RALPH_MAX_CYCLES`, `RALPH_TEST_CMD`, `RALPH_VERIFY` (always|auto|off), `RALPH_VERIFY_MODEL`, `RALPH_STALL_SECS`, `RALPH_TOOL_STALL_SECS`, `RALPH_LIMIT_BUFFER`, `RALPH_LIMIT_POLL`, `RALPH_LIMIT_WAIT_DEFAULT`, `RALPH_MAX_LIMIT_WAITS`, `RALPH_OPENCODE_MODEL`, `RALPH_ENGINE_POLL_SECS`, `RALPH_LOG`, `RALPH_BOARD_PORT`.

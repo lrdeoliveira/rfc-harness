@@ -1,6 +1,6 @@
 # rfc-harness 2.0.0 (`rfc-harness`)
 
-rfc-harness is based on [bc-harness](https://github.com/beerandcodeteam/beer-and-code-harness) from [Beer and Code](https://beerandcode.com.br/). Public repository: [github.com/lrdeoliveira/rfc-harness-v1](https://github.com/lrdeoliveira/rfc-harness-v1). Published version: [v2](https://github.com/lrdeoliveira/rfc-harness-v1/releases/tag/v2) ([all releases](https://github.com/lrdeoliveira/rfc-harness-v1/releases)). Canonical local copy: `/Volumes/M5SSD/Projetos/rfc-harness-v1`.
+rfc-harness is based on [bc-harness](https://github.com/beerandcodeteam/beer-and-code-harness) from [Beer and Code](https://beerandcode.com.br/). Public repository: [github.com/lrdeoliveira/rfc-harness](https://github.com/lrdeoliveira/rfc-harness). Published version: [v2](https://github.com/lrdeoliveira/rfc-harness/releases/tag/v2) ([all releases](https://github.com/lrdeoliveira/rfc-harness/releases)). Canonical local copy: `/Volumes/M5SSD/Projetos/rfc-harness`.
 
 ```
 ralph cursor | ralph claude | ralph minimax | ralph codex | ralph agy | ralph board
@@ -59,16 +59,16 @@ Cross-cutting: **`/ai-context`** keeps the context tree (`AGENTS.md`, `CLAUDE.md
 This repository is a Claude Code plugin (`.claude-plugin/plugin.json`) and its own marketplace (`.claude-plugin/marketplace.json`). From GitHub:
 
 ```
-/plugin marketplace add lrdeoliveira/rfc-harness-v1
+/plugin marketplace add lrdeoliveira/rfc-harness
 /plugin install rfc-harness@rfc-harness
 ```
 
-To pin the published version instead of following `main`, add the tag: `/plugin marketplace add lrdeoliveira/rfc-harness-v1#v2`.
+To pin the published version instead of following `main`, add the tag: `/plugin marketplace add lrdeoliveira/rfc-harness#v2`.
 
 Or from a local clone:
 
 ```
-/plugin marketplace add /Volumes/M5SSD/Projetos/rfc-harness-v1
+/plugin marketplace add /Volumes/M5SSD/Projetos/rfc-harness
 /plugin install rfc-harness@rfc-harness
 ```
 
@@ -82,7 +82,7 @@ To refresh Cursor / OpenCode / Codex / SGM copies:
 
 `ralph.sh` is a standalone bash script — copy or reference `scripts/ralph.sh` and run it directly in the target project's repository.
 
-The `ralph` command is the `bin/ralph` launcher: put it on your `PATH` (a symlink is enough). It looks for the harness at `/Volumes/M5SSD/Projetos/rfc-harness-v1`; with the clone somewhere else, point `RALPH_HARNESS` at it.
+The `ralph` command is the `bin/ralph` launcher: put it on your `PATH` (a symlink is enough). It looks for the harness at `/Volumes/M5SSD/Projetos/rfc-harness`; with the clone somewhere else, point `RALPH_HARNESS` at it.
 
 **ralph.sh prerequisites:**
 

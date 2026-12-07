@@ -2,7 +2,7 @@
 
 Este diretório é o harness **que vale**.
 
-Caminho: `/Volumes/M5SSD/Projetos/rfc-harness-v1`
+Caminho: `/Volumes/M5SSD/Projetos/rfc-harness`
 
 Slash commands padronizados em Cursor, Claude, OpenCode e Codex via `scripts/sync-hosts.sh`.
 

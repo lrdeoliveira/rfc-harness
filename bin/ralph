@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rfc-harness-v1 — um comando por engine.
+# rfc-harness — um comando por engine.
 # Uso (na raiz do projeto):
 #   ralph cursor [PHASES.md]
 #   ralph claude [PHASES.md]
@@ -8,14 +8,14 @@
 #   ralph board                  # só a interface
 set -euo pipefail
 
-HARNESS="${RALPH_HARNESS:-/Volumes/M5SSD/Projetos/rfc-harness-v1}"
+HARNESS="${RALPH_HARNESS:-/Volumes/M5SSD/Projetos/rfc-harness}"
 RALPH="$HARNESS/scripts/ralph.sh"
 BOARD="$HARNESS/scripts/ralph-board.sh"
 PORT="${RALPH_BOARD_PORT:-3847}"
 
 usage() {
   cat <<EOF
-rfc-harness-v1 2.0.0  —  na raiz do git do projeto
+rfc-harness 2.0.0  —  na raiz do git do projeto
 
   ralph cursor [arquivo]     Cursor Agent
   ralph claude [arquivo]     Claude Code
