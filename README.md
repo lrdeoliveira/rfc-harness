@@ -1,6 +1,6 @@
 # rfc-harness 2.0.0 (`rfc-harness`)
 
-rfc-harness is based on [bc-harness](https://github.com/beerandcodeteam/beer-and-code-harness) from [Beer and Code](https://beerandcode.com.br/). Public repository: [github.com/lrdeoliveira/rfc-harness-v1](https://github.com/lrdeoliveira/rfc-harness-v1). Published version: [2.0.0](https://github.com/lrdeoliveira/rfc-harness-v1/releases/tag/v2.0.0) ([all releases](https://github.com/lrdeoliveira/rfc-harness-v1/releases)). Canonical local copy: `/Volumes/M5SSD/Projetos/rfc-harness-v1`.
+rfc-harness is based on [bc-harness](https://github.com/beerandcodeteam/beer-and-code-harness) from [Beer and Code](https://beerandcode.com.br/). Public repository: [github.com/lrdeoliveira/rfc-harness-v1](https://github.com/lrdeoliveira/rfc-harness-v1). Published version: [v2](https://github.com/lrdeoliveira/rfc-harness-v1/releases/tag/v2) ([all releases](https://github.com/lrdeoliveira/rfc-harness-v1/releases)). Canonical local copy: `/Volumes/M5SSD/Projetos/rfc-harness-v1`.
 
 ```
 ralph cursor | ralph claude | ralph minimax | ralph codex | ralph agy | ralph board
@@ -63,7 +63,7 @@ This repository is a Claude Code plugin (`.claude-plugin/plugin.json`) and its o
 /plugin install rfc-harness@rfc-harness
 ```
 
-To pin the published version instead of following `main`, add the tag: `/plugin marketplace add lrdeoliveira/rfc-harness-v1#v2.0.0`.
+To pin the published version instead of following `main`, add the tag: `/plugin marketplace add lrdeoliveira/rfc-harness-v1#v2`.
 
 Or from a local clone:
 

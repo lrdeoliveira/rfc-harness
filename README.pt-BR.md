@@ -1,6 +1,6 @@
 # rfc-harness 2.0.0 (`rfc-harness`)
 
-O rfc-harness é baseado no [bc-harness](https://github.com/beerandcodeteam/beer-and-code-harness) da [Beer and Code](https://beerandcode.com.br/). Repositório público: [github.com/lrdeoliveira/rfc-harness-v1](https://github.com/lrdeoliveira/rfc-harness-v1). Versão publicada: [2.0.0](https://github.com/lrdeoliveira/rfc-harness-v1/releases/tag/v2.0.0) ([todas as versões](https://github.com/lrdeoliveira/rfc-harness-v1/releases)). Cópia canônica local em `/Volumes/M5SSD/Projetos/rfc-harness-v1`, com ADHD nos routers, `detect-project.sh` e o **Kanban do Ralph**.
+O rfc-harness é baseado no [bc-harness](https://github.com/beerandcodeteam/beer-and-code-harness) da [Beer and Code](https://beerandcode.com.br/). Repositório público: [github.com/lrdeoliveira/rfc-harness-v1](https://github.com/lrdeoliveira/rfc-harness-v1). Versão publicada: [v2](https://github.com/lrdeoliveira/rfc-harness-v1/releases/tag/v2) ([todas as versões](https://github.com/lrdeoliveira/rfc-harness-v1/releases)). Cópia canônica local em `/Volumes/M5SSD/Projetos/rfc-harness-v1`, com ADHD nos routers, `detect-project.sh` e o **Kanban do Ralph**.
 
 Na raiz do projeto:
 
@@ -68,7 +68,7 @@ O repositório é um plugin de Claude Code (`.claude-plugin/plugin.json`) e tamb
 /plugin install rfc-harness@rfc-harness
 ```
 
-Para fixar a versão publicada em vez de acompanhar a `main`, acrescente a tag: `/plugin marketplace add lrdeoliveira/rfc-harness-v1#v2.0.0`.
+Para fixar a versão publicada em vez de acompanhar a `main`, acrescente a tag: `/plugin marketplace add lrdeoliveira/rfc-harness-v1#v2`.
 
 Ou por um clone local:
 
