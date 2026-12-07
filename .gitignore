@@ -13,7 +13,8 @@ __pycache__/
 # ralph.sh runtime artifacts
 .phases/
 
-docs
+docs/*
+!docs/agents/
 # Mira
 decks/
 mira-templates/

@@ -12,7 +12,7 @@
     {
       "name": "rfc-harness",
       "source": "./",
-      "description": "Init → plan → ralph. Board Kanban ao vivo. Engines: cursor, claude, minimax (OpenCode), codex."
+      "description": "Init → plan → ralph. Board Kanban ao vivo. Engines: cursor, claude, minimax (OpenCode), codex, agy (Antigravity)."
     }
   ]
 }

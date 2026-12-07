@@ -1,6 +1,6 @@
 # rfc-harness 2.0.0 (`rfc-harness`)
 
-rfc-harness is based on [bc-harness](https://github.com/beerandcodeteam/beer-and-code-harness) from [Beer and Code](https://beerandcode.com.br/). Canonical path: `/Volumes/M5SSD/Projetos/rfc-harness-v1`.
+rfc-harness is based on [bc-harness](https://github.com/beerandcodeteam/beer-and-code-harness) from [Beer and Code](https://beerandcode.com.br/). Public repository: [github.com/lrdeoliveira/rfc-harness-v1](https://github.com/lrdeoliveira/rfc-harness-v1). Canonical local copy: `/Volumes/M5SSD/Projetos/rfc-harness-v1`.
 
 ```
 ralph cursor | ralph claude | ralph minimax | ralph codex | ralph agy | ralph board
@@ -10,11 +10,11 @@ ralph cursor | ralph claude | ralph minimax | ralph codex | ralph agy | ralph bo
 
 The run visualization is the web board. `ralph` opens `http://127.0.0.1:3847` on this machine only (override the port with `RALPH_BOARD_PORT`). `ralph board` reopens the board for a run already on disk.
 
-![Ralph Kanban board, with phases in Backlog, In Progress, and Done](assets/ralph-board.png)
+![Ralph Kanban board, with phases in Backlog, Em execução, and Concluído](assets/ralph-board.png)
 
 The header shows the mark, how many phases are done, and the run bar. The beacon uses a moving color: **yellow** while executing, **red** when stopped (process gone, usage limit, or a failed phase), **green** when finished. The line under it shows when the run started, how long it has been up, and whether a new agent was dispatched.
 
-The three columns are **Backlog**, **Em execução**, and **Concluído**. The middle column becomes **Parado** when the current phase is no longer running. A phase card shows the start clock, the phase duration, the cycle, and each agent session (implementation, fix, verifier, or resume after a usage limit), plus a slice of the phase text, cited files, the four gates (G0–G3), and the tasks. The page reads `/state.json` every second: `run.tsv` is the orchestrator state, `agents.tsv` is each session dispatch, and `live.tsv` is the task the session is on right now. An older run without `agents.tsv` rebuilds dispatches from the birth time of `phase-NN.cycle-K.log` and `phase-NN.verify-K.log`.
+The three columns are **Backlog**, **Em execução**, and **Concluído**. The middle column becomes **Parado** when the current phase is no longer running. A phase card shows the start clock, the phase duration, the cycle, and each agent session (implementation, fix, verifier, or resume after a usage limit), plus a slice of the phase text, cited files, the four gates (G0–G3), and the tasks. The page reads `/state.json` every second: `run.tsv` is the orchestrator state, `agents.tsv` is each session dispatch, and `live.tsv` is the task the session is on right now. An older run without `agents.tsv` rebuilds dispatches from the birth time of `phase-NN.cycle-K.log` and `phase-NN.verify-K.log`. If the ralph process died and `run.tsv` fell behind, the board reads the `[x]` boxes in the spec and the time of the `fase N` commit to paint what is already done in green.
 
 The terminal panel (`ralph-watch.sh`, `--dashboard`) is the same state drawn in the shell. The board is the interface for watching the run.
 
@@ -56,11 +56,18 @@ Cross-cutting: **`/ai-context`** keeps the context tree (`AGENTS.md`, `CLAUDE.md
 
 ## Installation
 
-This repository is a Claude Code plugin (`.claude-plugin/plugin.json`). Install it via marketplace/local path according to your plugin setup:
+This repository is a Claude Code plugin (`.claude-plugin/plugin.json`) and its own marketplace (`.claude-plugin/marketplace.json`). From GitHub:
+
+```
+/plugin marketplace add lrdeoliveira/rfc-harness-v1
+/plugin install rfc-harness@rfc-harness
+```
+
+Or from a local clone:
 
 ```
 /plugin marketplace add /Volumes/M5SSD/Projetos/rfc-harness-v1
-/plugin install rfc-harness
+/plugin install rfc-harness@rfc-harness
 ```
 
 Commands are namespaced: `/rfc-harness:init`, `/rfc-harness:plan`, `/rfc-harness:ai-context` (abbreviated without the namespace throughout this document).
@@ -73,11 +80,16 @@ To refresh Cursor / OpenCode / Codex / SGM copies:
 
 `ralph.sh` is a standalone bash script — copy or reference `scripts/ralph.sh` and run it directly in the target project's repository.
 
+The `ralph` command is the `bin/ralph` launcher: put it on your `PATH` (a symlink is enough). It looks for the harness at `/Volumes/M5SSD/Projetos/rfc-harness-v1`; with the clone somewhere else, point `RALPH_HARNESS` at it.
+
 **ralph.sh prerequisites:**
 
 - Codex engine: `npm install -g @openai/codex` + `OPENAI_API_KEY`
 - Claude engine: `npm install -g @anthropic-ai/claude-code` + `ANTHROPIC_API_KEY`
 - Cursor engine: Cursor Agent CLI (`agent` or `cursor-agent`) + `agent login`
+- MiniMax engine: OpenCode CLI (`opencode`) + `opencode providers` (default model `minimax/MiniMax-M2.7`)
+- Antigravity engine: Antigravity CLI (`agy`) on `PATH`
+- Python 3 for the Kanban board (standard library only)
 - Bash 4+ (macOS `/bin/bash` is 3.2 — `brew install bash`; ralph re-execs it automatically)
 - Root of a git repository with a **clean** working tree
 
@@ -170,7 +182,7 @@ Core rules:
 
 ## `scripts/ralph.sh` — execution orchestrator
 
-Reads a phase document, splits it on the `## Phase N: <title>` heading, and feeds each phase to a **fresh** Codex CLI, Claude Code, or Cursor Agent session, with no human interaction from start to finish.
+Reads a phase document, splits it on the `## Phase N: <title>` heading, and feeds each phase to a **fresh** session of the chosen engine (Codex CLI, Claude Code, Cursor Agent, OpenCode + MiniMax, or Antigravity CLI), with no human interaction from start to finish.
 
 ```bash
 ./scripts/ralph.sh [options] [path-to-file]
@@ -192,10 +204,10 @@ With no argument, the input resolves in this order: `.spec/init/project-phases.m
 
 | Gate | Question | How it decides |
 |---|---|---|
-| 0 | Did the engine actually finish? | claude: `is_error` in the result JSON; cursor: `is_error` when the stream emits `type:result`, otherwise exit code; codex: exit code |
+| 0 | Did the engine actually finish? | claude: `is_error` in the result JSON; cursor: `is_error` when the stream emits `type:result`, otherwise exit code; agy: `status` `ERROR` or `is_error` in the `result` event (no result fails the gate); codex and minimax: exit code |
 | 1 | Did the session write code? | Tree signature before/after. **A signal, not a verdict** — an already-implemented phase makes the engine (correctly) write nothing; the signal feeds the fix-cycle cause |
 | 2 | Does the test suite pass? | Run **by ralph itself**, outside the agent session — the agent cannot "fake green" |
-| 3 | Is each task actually in the code? | Independent read-only verifier session that emits `TASK <n>: DONE/INCOMPLETE` per task. Runs on every phase by default (`RALPH_VERIFY=always`); on the claude engine it uses a cheap model (`sonnet`) |
+| 3 | Is each task actually in the code? | Independent read-only verifier session that emits `TASK <n>: DONE/INCOMPLETE` per task. Runs on every phase by default (`RALPH_VERIFY=always`); it uses a cheap model on the claude engine (`sonnet`) and on agy (`gemini-3.8-flash-high`) |
 
 Any red gate → **fix cycle**: a fresh session receives the full phase + the real failure cause (never a generic "tests failed"). Default: 3 cycles per phase.
 
@@ -224,12 +236,18 @@ Laravel Sail projects: the suite runs **inside the container** (`vendor/bin/sail
 |---|---|
 | `RALPH_TEST_CMD` | Test command (gate 2) |
 | `RALPH_VERIFY` | Gate 3: `always` (default) \| `auto` (saves tokens: only when gate 2's verdict isn't enough) \| `off` |
-| `RALPH_VERIFY_MODEL` | Verifier model (claude default: `sonnet`) |
+| `RALPH_VERIFY_MODEL` | Verifier model (default: `sonnet` on claude, `gemini-3.8-flash-high` on agy) |
+| `RALPH_OPENCODE_MODEL` | OpenCode model (default on the minimax engine: `minimax/MiniMax-M2.7`) |
 | `RALPH_MAX_CYCLES` | Fix cycles per phase (default: 3) |
 | `RALPH_MAX_LIMIT_WAITS` | Consecutive usage-limit waits, per phase (default: 20) |
 | `RALPH_LIMIT_WAIT_DEFAULT` | Fallback wait in seconds (default: 1800) |
 | `RALPH_LIMIT_BUFFER` | Extra seconds after the reset (default: 60) |
 | `RALPH_LIMIT_POLL` | Seconds between wall-clock checks while waiting; the wait follows the wall clock, so it ends right after the Mac wakes up (default: 30) |
+| `RALPH_STALL_SECS` | Seconds with no output and no open tool before ralph ends the stuck session and lets the gates judge the code (default: 180) |
+| `RALPH_TOOL_STALL_SECS` | The same limit while a tool is open (default: 1200) |
+| `RALPH_ENGINE_POLL_SECS` | Seconds between engine checks (default: 5) |
+| `RALPH_BOARD_PORT` | Kanban board port (default: 3847) |
+| `RALPH_HARNESS` | Harness path used by the `bin/ralph` launcher |
 | `RALPH_BASH` | Bash 4+ interpreter (macOS: ralph re-execs Homebrew bash when `/bin/bash` is 3.2) |
 
 During each session, ralph exports `RALPH_ENGINE`, `RALPH_PHASE_TITLE`, `RALPH_PHASE_NUM`, `RALPH_PHASE_TOTAL`, `RALPH_PHASE_ATTEMPT`, and `RALPH_PHASE_MAX_ATTEMPTS` — useful for notification hooks (e.g. n8n).
@@ -238,7 +256,7 @@ During each session, ralph exports `RALPH_ENGINE`, `RALPH_PHASE_TITLE`, `RALPH_P
 
 Internal work lives in `.phases/` (registered in `.git/info/exclude`, without touching the project's `.gitignore`): split phases, prompts, logs, manifest, and `.progress`. Progress survives across runs, but only for the **same input** (sha256 stamp) — a changed phase document resets progress.
 
-When `detect-project.sh` sits next to `ralph.sh`, preflight publishes the OBSERVED stack, env, and branch into `.phases/state/run.tsv` (the live panel shows them). Each cycle also writes a mechanical evidence contract at `.phases/logs/phase-NN.cycle-K.evidence.md` (`RESULT`, `GATES`, `TESTS` with COMMAND / EXIT / STATUS). That file is the truth source for the run — the agent is also asked to write a sibling `.agent-evidence.md`, but the orchestrator never trusts it over the gates.
+When `detect-project.sh` sits next to `ralph.sh`, preflight publishes the OBSERVED stack, env, and branch into `.phases/state/run.tsv` (the live panel shows them). The same directory holds `live.tsv` (the task in progress) and `agents.tsv` (one line per agent session dispatched: implementation, fix, verifier, or resume). Each cycle also writes a mechanical evidence contract at `.phases/logs/phase-NN.cycle-K.evidence.md` (`RESULT`, `GATES`, `TESTS` with COMMAND / EXIT / STATUS). That file is the truth source for the run — the agent is also asked to write a sibling `.agent-evidence.md`, but the orchestrator never trusts it over the gates.
 
 Exit code: `0` = all phases green; `1` = some phase failed or aborted.
 
@@ -266,7 +284,7 @@ The Kanban board is the run visualization. This script is the same reading, draw
 
 ### Where per-task progress comes from
 
-A phase is **one** agent session, so ralph could not know where the session is — unless the session says so. On the **claude** and **cursor** engines it does:
+A phase is **one** agent session, so ralph could not know where the session is — unless the session says so. On the **claude**, **cursor**, and **agy** engines it does:
 
 The session runs with `--output-format stream-json`, which emits events line by line **while** it works. ralph reads that stream and rewrites progress into `.phases/state/live.tsv`, from four sources, in this order of precedence:
 
@@ -279,7 +297,7 @@ At the end of the phase, **gate 3 has the last word**: the verifier's `TASK <n>:
 
 So: during the phase the panel shows the agent's intent; at the end of the phase it shows the verified truth.
 
-On the **codex** engine there is no equivalent stream — granularity stays per phase, and tasks show as pending until gate 3's verdict.
+On the **codex** and **minimax** engines there is no equivalent stream — granularity stays per phase, and tasks show as pending until gate 3's verdict.
 
 ### Large plans: pinned top, scrolling table
 
@@ -340,7 +358,13 @@ The two `/ai-context` writers run in parallel (disjoint files, read-only digest)
 ## Repository structure
 
 ```
-.claude-plugin/plugin.json     plugin manifest
+.claude-plugin/
+  plugin.json                  plugin manifest
+  marketplace.json             marketplace (install from GitHub or a local path)
+AGENTS.md                      the harness's own context, generated by /ai-context
+docs/agents/                   8 AS IS documents generated by /ai-context
+bin/ralph                      launcher: ralph cursor|claude|minimax|codex|agy|board
+hooks/hooks.json               PreToolUse hook (Bash) → scripts/sail-guard.sh
 commands/
   init.md                      /init (diagnostic router)
   init/                        /init:project-description, user-stories,
@@ -353,20 +377,25 @@ scripts/
   ralph.sh                     phase-by-phase execution orchestrator
   ralph-board.py               Kanban board (127.0.0.1:3847)
   ralph-board.html             board interface
+  ralph-board.sh               shortcut that starts the board
   ralph-watch.sh               terminal run panel (reads .phases/state/)
   detect-project.sh            OBSERVED stack/env (never reads .env)
   init-status.sh               init-chain panel (presence, freshness, stack)
+  sail-guard.sh                on a Laravel Sail project, blocks php/artisan/composer
+                               and database commands run on the host
+  sync-hosts.sh                copies commands and agents to Cursor, OpenCode,
+                               Codex, and SGM
   test-ralph.sh                red/green suite for ralph with a mock engine
   check-init-drift.sh          guards against textual drift of the rules
                                duplicated across the init commands
   check-shell.sh               bash -n + shellcheck over scripts/*.sh
-docs/plans/                    internal hardening plans for the harness
+VERSION                        harness version
 ```
 
 ## Development
 
 ```bash
-scripts/test-ralph.sh        # ralph.sh suite — fake `claude`/`codex`/`agent` binaries
+scripts/test-ralph.sh        # ralph.sh suite — fake `claude`/`codex`/`agent`/`agy` binaries
                              # on PATH, zero network, zero tokens; exit 0 = green
 scripts/test-ralph.sh <case> # run a single case
 scripts/check-shell.sh       # bash -n over all scripts + shellcheck when available
