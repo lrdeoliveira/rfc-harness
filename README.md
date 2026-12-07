@@ -12,9 +12,9 @@ The run visualization is the web board. `ralph` opens `http://127.0.0.1:3847` on
 
 ![Ralph Kanban board, with phases in Backlog, In Progress, and Done](assets/ralph-board.png)
 
-The header shows the mark, how many phases are done, and the run bar. The line under it names the project, engine, status, and run id. Each phase is a chip; the one in execution has a red border.
+The header shows the mark, how many phases are done, and the run bar. The beacon uses a moving color: **yellow** while executing, **red** when stopped (process gone, usage limit, or a failed phase), **green** when finished. The line under it shows when the run started, how long it has been up, and whether a new agent was dispatched.
 
-The three columns are **Backlog**, **In Progress**, and **Done**. A phase card shows duration, cycle, a slice of the phase text, cited files, the four gates (G0–G3), and the tasks. A failed phase stays in In Progress. The page reads `/state.json` every second: `run.tsv` is the orchestrator state and `live.tsv` is the task the session is on right now.
+The three columns are **Backlog**, **Em execução**, and **Concluído**. The middle column becomes **Parado** when the current phase is no longer running. A phase card shows the start clock, the phase duration, the cycle, and each agent session (implementation, fix, verifier, or resume after a usage limit), plus a slice of the phase text, cited files, the four gates (G0–G3), and the tasks. The page reads `/state.json` every second: `run.tsv` is the orchestrator state, `agents.tsv` is each session dispatch, and `live.tsv` is the task the session is on right now. An older run without `agents.tsv` rebuilds dispatches from the birth time of `phase-NN.cycle-K.log` and `phase-NN.verify-K.log`.
 
 The terminal panel (`ralph-watch.sh`, `--dashboard`) is the same state drawn in the shell. The board is the interface for watching the run.
 

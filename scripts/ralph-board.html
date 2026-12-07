@@ -21,6 +21,7 @@
       --green: #3dd68c;
       --green-dim: rgba(61, 214, 140, .16);
       --amber: #f5c542;
+      --amber-dim: rgba(245, 197, 66, .18);
       --blue: #6ea8ff;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -62,10 +63,52 @@
     }
     .bar > i {
       display: block; height: 100%; width: 0;
-      background: linear-gradient(90deg, #b91c26, var(--red));
+      background: #3a4258;
       border-radius: 99px;
       transition: width .5s ease;
-      box-shadow: 0 0 16px rgba(225, 29, 46, .45);
+    }
+    .bar > i.running { background: var(--amber); }
+    .bar > i.stopped { background: var(--red); }
+    .bar > i.done { background: var(--green); }
+    .beacon {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+      margin: -4px 0 14px;
+      font-family: "Barlow Condensed", sans-serif;
+      font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+      font-size: 26px; line-height: 1;
+    }
+    .beacon .lamp {
+      width: 14px; height: 14px; border-radius: 99px; flex: none;
+    }
+    .beacon .sub {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12px; font-weight: 400; letter-spacing: 0;
+      text-transform: none; color: var(--muted); width: 100%;
+    }
+    .beacon.running { color: var(--amber); }
+    .beacon.running .lamp { background: var(--amber); }
+    .beacon.stopped { color: #ff6b78; }
+    .beacon.stopped .lamp { background: var(--red); }
+    .beacon.done { color: var(--green); }
+    .beacon.done .lamp { background: var(--green); }
+    .agents {
+      display: flex; flex-direction: column; gap: 6px;
+      margin: -6px 0 18px;
+    }
+    .agent {
+      display: grid;
+      grid-template-columns: 118px 88px minmax(0, 1fr) auto;
+      gap: 10px; align-items: center;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12px; color: var(--muted);
+      padding: 7px 10px; border-radius: 8px;
+      background: #121622; border: 1px solid #2b3347;
+    }
+    .agent b { color: var(--text); font-weight: 500; }
+    .agent.fresh { border-color: var(--amber); color: var(--text); }
+    .agent .tag {
+      font-size: 10px; letter-spacing: .08em; text-transform: uppercase;
+      color: var(--amber); font-weight: 600;
     }
     .runline {
       display: flex; gap: 18px; flex-wrap: wrap; color: var(--muted);
@@ -74,18 +117,17 @@
     }
     .runline strong { color: var(--text); font-weight: 500; }
     .phases-strip {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 10px; margin-bottom: 28px;
+      display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px;
     }
     .pchip {
-      background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
-      padding: 10px 12px; min-height: 64px;
+      background: var(--panel); border: 2px solid var(--line); border-radius: 10px;
+      padding: 10px 12px; width: 200px; min-height: 64px;
     }
     .pchip .n { font-family: "IBM Plex Mono", monospace; font-size: 11px; color: var(--muted); }
     .pchip .t { font-size: 13px; font-weight: 600; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .pchip.running { border-color: var(--red); box-shadow: 0 0 0 1px var(--red-dim); }
-    .pchip.done { border-color: rgba(61,214,140,.35); }
-    .pchip.failed { border-color: var(--red); }
+    .pchip.running { border-color: var(--amber); }
+    .pchip.stopped, .pchip.failed { border-color: var(--red); }
+    .pchip.done { border-color: var(--green); }
     .board { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 22px; align-items: start; }
     .col { display: flex; flex-direction: column; min-height: 0; }
     @media (max-width: 980px) { .board { grid-template-columns: 1fr; } .brand { font-size: 42px; } }
@@ -93,6 +135,15 @@
       font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
       color: var(--muted); margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
     }
+    .col h2 .lamp {
+      width: 8px; height: 8px; border-radius: 99px; background: #4a5368; flex: none;
+    }
+    .col h2.running { color: var(--amber); }
+    .col h2.running .lamp { background: var(--amber); }
+    .col h2.stopped { color: #ff6b78; }
+    .col h2.stopped .lamp { background: var(--red); }
+    .col h2.done { color: var(--green); }
+    .col h2.done .lamp { background: var(--green); }
     .col h2 em {
       font-style: normal; font-family: "IBM Plex Mono", monospace; font-size: 11px;
       background: #222736; color: var(--text); border-radius: 99px; padding: 1px 8px;
@@ -100,20 +151,15 @@
     .stack { display: flex; flex-direction: column; gap: 14px; min-height: 120px; }
     .card {
       background: var(--card);
-      border: 1px solid var(--line);
+      border: 2px solid var(--line);
       border-radius: 14px;
       padding: 16px 16px 14px;
       position: relative;
       overflow: hidden;
     }
-    .card::before {
-      content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
-      background: #3a4258;
-    }
-    .card.running::before { background: var(--red); }
-    .card.done::before { background: var(--green); }
-    .card.failed::before { background: var(--red); }
-    .card.incomplete::before { background: var(--amber); }
+    .card.running { border-color: var(--amber); }
+    .card.done { border-color: var(--green); }
+    .card.stopped, .card.failed { border-color: var(--red); }
     .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .phase {
       font-family: "IBM Plex Mono", monospace; font-size: 11px; color: var(--muted);
@@ -123,16 +169,22 @@
       font-size: 11px; font-weight: 600; border-radius: 99px; padding: 4px 10px;
       letter-spacing: .02em;
     }
-    .pill.running { background: var(--red-dim); color: #ff6b78; }
+    .pill.running { background: var(--amber-dim); color: var(--amber); }
     .pill.done { background: var(--green-dim); color: var(--green); }
     .pill.pending, .pill.skipped { background: #222736; color: var(--muted); }
-    .pill.failed { background: var(--red-dim); color: #ff6b78; }
-    .pill.incomplete { background: rgba(245, 197, 66, .15); color: var(--amber); }
+    .pill.stopped, .pill.failed { background: var(--red-dim); color: #ff6b78; }
+    .why { color: #ffb4bc; font-size: 12.5px; line-height: 1.4; margin: -4px 0 10px; }
+    .sess {
+      font-family: "IBM Plex Mono", monospace; font-size: 11px; color: var(--blue);
+      margin-top: 8px;
+    }
+    .sess.new { color: var(--amber); }
     .title { font-size: 18px; font-weight: 600; margin: 10px 0 8px; line-height: 1.25; }
     .dur {
-      display: inline-flex; align-items: center; gap: 6px;
+      display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
       color: var(--muted); font-size: 12px; margin-bottom: 10px;
     }
+    .dur b { color: var(--text); font-weight: 500; }
     .dur svg { width: 13px; height: 13px; }
     .desc { color: #b7becc; font-size: 13.5px; line-height: 1.45; margin-bottom: 12px; }
     .files { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
@@ -159,9 +211,9 @@
       width: 10px; height: 10px; border-radius: 99px; margin-top: 4px;
       border: 2px solid #4a5368; background: transparent;
     }
-    .dot.done { background: var(--green); border-color: var(--green); }
-    .dot.running { background: var(--red); border-color: var(--red); box-shadow: 0 0 8px var(--red); }
-    .dot.incomplete { background: var(--amber); border-color: var(--amber); }
+    .dot.done { background: transparent; border-color: var(--green); }
+    .dot.running { background: transparent; border-color: var(--amber); }
+    .dot.stopped, .dot.failed, .dot.incomplete { background: transparent; border-color: var(--red); }
     .tstat { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
     .idle {
       color: var(--muted); padding: 48px 8px; text-align: center; line-height: 1.6;
@@ -182,20 +234,22 @@
         <div class="task-meta" id="task-meta">aguardando run</div>
       </div>
     </header>
+    <div class="beacon" id="beacon"><i class="lamp"></i><span id="beacon-label">aguardando</span><div class="sub" id="beacon-sub"></div></div>
     <div class="bar"><i id="bar"></i></div>
     <div class="runline" id="runline"></div>
+    <div class="agents" id="agents"></div>
     <div class="phases-strip" id="strip"></div>
     <div class="board">
       <section class="col">
-        <h2>Backlog <em id="n-backlog">0</em></h2>
+        <h2 id="h-backlog"><i class="lamp"></i>Backlog <em id="n-backlog">0</em></h2>
         <div class="stack" id="backlog"></div>
       </section>
       <section class="col">
-        <h2>In Progress <em id="n-progress">0</em></h2>
+        <h2 id="h-progress"><i class="lamp"></i><span id="progress-title">Em execução</span> <em id="n-progress">0</em></h2>
         <div class="stack" id="progress"></div>
       </section>
       <section class="col">
-        <h2>Done <em id="n-done">0</em></h2>
+        <h2 id="h-done"><i class="lamp"></i>Concluído <em id="n-done">0</em></h2>
         <div class="stack" id="done"></div>
       </section>
     </div>
@@ -203,42 +257,25 @@
   <script>
     const clock = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
 
-    const colOf = (status) => {
-      if (status === "done") return "done";
-      if (status === "running" || status === "failed") return "progress";
+    let clockBase = null;
+    let motion = "idle";
+    let lastKey = "";
+
+    const colOf = (visual) => {
+      if (visual === "done") return "done";
+      if (visual === "running" || visual === "stopped" || visual === "failed") return "progress";
       return "backlog";
     };
 
     const pillLabel = (s) => ({
-      running: "In Progress", done: "Done", pending: "Backlog",
-      skipped: "Skipped", failed: "Failed", incomplete: "Incomplete"
+      running: "Em execução", stopped: "Parado", done: "Concluído", pending: "Backlog",
+      skipped: "Pulado", failed: "Parado", incomplete: "Parado"
     }[s] || s);
 
-    function card(p) {
-      const files = (p.files || []).map(f => `<span class="file">${esc(f)}</span>`).join("");
-      const gates = (p.gates || []).map((g, i) => `<span class="gate ${g}">G${i} ${g}</span>`).join("");
-      const tasks = (p.tasks || []).map(t => `
-        <li>
-          <span class="dot ${t.status}"></span>
-          <span>${esc(t.title)}</span>
-          <span class="tstat">${esc(t.status)}</span>
-        </li>`).join("");
-      const act = p.activity ? `<div class="activity">${esc(p.activity)}</div>` : "";
-      return `
-        <article class="card ${p.status}">
-          <div class="card-top">
-            <div class="phase">Phase ${p.num}</div>
-            <span class="pill ${p.status}">${pillLabel(p.status)}</span>
-          </div>
-          <div class="title">${esc(p.title)}</div>
-          <div class="dur">${clock}${esc(p.duration || "—")}${p.attempt ? ` · ciclo ${p.attempt}` : ""}</div>
-          ${p.description ? `<div class="desc">${esc(p.description)}</div>` : ""}
-          ${files ? `<div class="files">${files}</div>` : ""}
-          ${gates ? `<div class="gates">${gates}</div>` : ""}
-          ${tasks ? `<ul class="tasks">${tasks}</ul>` : ""}
-          ${act}
-        </article>`;
-    }
+    const taskLabel = (s) => ({
+      running: "executando", done: "concluída", pending: "pendente",
+      incomplete: "incompleta", failed: "parada"
+    }[s] || s);
 
     function esc(s) {
       return String(s ?? "").replace(/[&<>"']/g, c => ({
@@ -246,57 +283,219 @@
       }[c]));
     }
 
+    function pad(n) { return String(n).padStart(2, "0"); }
+
+    function wall(epoch) {
+      if (!epoch) return "—";
+      const d = new Date(Number(epoch) * 1000);
+      return `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    function fmtDur(seconds) {
+      seconds = Math.max(0, Math.floor(Number(seconds) || 0));
+      const h = Math.floor(seconds / 3600);
+      const m = Math.floor((seconds % 3600) / 60);
+      const s = seconds % 60;
+      if (h) return `${h}h ${pad(m)}m ${pad(s)}s`;
+      if (m) return `${m}m ${pad(s)}s`;
+      return `${s}s`;
+    }
+
+    function nowEpoch() {
+      if (!clockBase) return Date.now() / 1000;
+      return clockBase.serverNow + (Date.now() - clockBase.clientMs) / 1000;
+    }
+
+    function tickSpan(start, end) {
+      if (!start) return "—";
+      const frozen = end ? ` data-end="${end}"` : ` data-end="0"`;
+      return `<span data-tick data-start="${start}"${frozen}>${fmtDur((end || start) - start)}</span>`;
+    }
+
+    function card(p) {
+      const visual = p.visual || p.status;
+      const files = (p.files || []).map(f => `<span class="file">${esc(f)}</span>`).join("");
+      const gates = (p.gates || []).map((g, i) => `<span class="gate ${g}">G${i} ${g}</span>`).join("");
+      const tasks = (p.tasks || []).map(t => {
+        let dot = t.status;
+        if (t.status === "running") dot = visual === "running" ? "running" : "stopped";
+        if (t.status === "incomplete") dot = "stopped";
+        return `
+        <li>
+          <span class="dot ${dot}"></span>
+          <span>${esc(t.title)}</span>
+          <span class="tstat">${esc(dot === "stopped" && t.status === "running" ? "parada" : taskLabel(t.status))}</span>
+        </li>`;
+      }).join("");
+      const last = p.last_agent;
+      const fresh = last && visual === "running" && (nowEpoch() - last.at) < 20;
+      const cycleNote = last && Number(last.cycle) > 1
+        ? (fresh ? ` · agente novo no ciclo ${esc(last.cycle)}` : ` · correção no ciclo ${esc(last.cycle)}`)
+        : "";
+      const sess = last
+        ? `<div class="sess${fresh ? " new" : ""}" data-fresh="${last.at}">${p.agent_count} agente${p.agent_count === 1 ? "" : "s"} · último ${esc(last.label)} às ${esc(last.clock)}${cycleNote}</div>`
+        : (visual === "running" ? `<div class="sess">nenhum agente disparado ainda</div>` : "");
+      const why = visual === "stopped" && p.stop_reason ? `<div class="why">${esc(p.stop_reason)}</div>` : "";
+      const act = p.activity ? `<div class="activity">${esc(p.activity)}</div>` : "";
+      const when = p.t0
+        ? `${clock}começou <b>${esc(wall(p.t0))}</b> · ${visual === "running" ? "no ar há " : visual === "done" ? "levou " : "parou após "}${tickSpan(p.t0, p.t1)}`
+        : `${clock}—`;
+      return `
+        <article class="card ${visual}">
+          <div class="card-top">
+            <div class="phase">Fase ${p.num}</div>
+            <span class="pill ${visual}">${pillLabel(visual)}</span>
+          </div>
+          <div class="title">${esc(p.title)}</div>
+          <div class="dur">${when}${p.attempt && p.attempt !== "0" ? ` · ciclo ${esc(p.attempt)}` : ""}</div>
+          ${why}
+          ${p.description ? `<div class="desc">${esc(p.description)}</div>` : ""}
+          ${files ? `<div class="files">${files}</div>` : ""}
+          ${gates ? `<div class="gates">${gates}</div>` : ""}
+          ${tasks ? `<ul class="tasks">${tasks}</ul>` : ""}
+          ${sess}
+          ${act}
+        </article>`;
+    }
+
+    function stableKey(d) {
+      const copy = JSON.parse(JSON.stringify(d));
+      delete copy.now;
+      (copy.phases || []).forEach(p => { delete p.duration; delete p.duration_s; });
+      return JSON.stringify(copy);
+    }
+
+    function paintClocks() {
+      const now = nowEpoch();
+      document.querySelectorAll("[data-tick]").forEach(el => {
+        const start = Number(el.dataset.start);
+        const end = Number(el.dataset.end || 0);
+        el.textContent = fmtDur((end > 0 ? end : now) - start);
+      });
+      document.querySelectorAll("[data-fresh]").forEach(el => {
+        const fresh = motion === "running" && (now - Number(el.dataset.fresh)) < 20;
+        el.classList.toggle("fresh", fresh);
+        el.classList.toggle("new", fresh);
+      });
+    }
+
     function render(d) {
+      const beacon = document.getElementById("beacon");
+      const bar = document.getElementById("bar");
       if (!d || d.idle) {
-        document.getElementById("completed").textContent = "— / — Completed";
+        motion = "idle";
+        clockBase = null;
+        document.getElementById("completed").textContent = "— / — concluídas";
         document.getElementById("task-meta").textContent = "nenhum run em .phases/state";
-        document.getElementById("bar").style.width = "0%";
+        beacon.className = "beacon";
+        document.getElementById("beacon-label").textContent = "sem run";
+        document.getElementById("beacon-sub").textContent = "";
+        bar.style.width = "0%";
+        bar.className = "";
         document.getElementById("runline").innerHTML = "";
+        document.getElementById("agents").innerHTML = "";
         document.getElementById("strip").innerHTML = "";
         const msg = `<div class="idle">Nenhum ralph rodando neste repo.<br>Na raiz do projeto: <code>ralph cursor</code> · <code>ralph claude</code> · <code>ralph minimax</code> · <code>ralph codex</code></div>`;
         ["backlog", "progress", "done"].forEach((id, i) => {
           document.getElementById(id).innerHTML = i === 1 ? msg : "";
           document.getElementById("n-" + id).textContent = "0";
         });
+        document.getElementById("progress-title").textContent = "Em execução";
+        document.getElementById("h-progress").className = "";
+        document.getElementById("h-done").className = "";
         return;
       }
+      clockBase = { serverNow: d.now || (Date.now() / 1000), clientMs: Date.now() };
+      const run = d.run || {};
+      motion = run.motion || "idle";
       const c = d.counts;
-      document.getElementById("completed").innerHTML = `<b>${c.done_phases}</b>/${c.total_phases} Completed`;
-      document.getElementById("task-meta").textContent = `${c.pct}% of ${c.total_tasks} tasks`;
-      document.getElementById("bar").style.width = c.pct + "%";
+      document.getElementById("completed").innerHTML = `<b>${c.done_phases}</b>/${c.total_phases} concluídas`;
+      document.getElementById("task-meta").textContent = `${c.pct}% de ${c.total_tasks} tasks`;
+      bar.style.width = c.pct + "%";
+      bar.className = motion;
+      const labels = { running: "Em execução", stopped: "Parado", done: "Concluído" };
+      beacon.className = "beacon " + motion;
+      document.getElementById("beacon-label").textContent = labels[motion] || motion;
+      const verb = motion === "running" ? "no ar há" : motion === "done" ? "levou" : "parou após";
+      const endBit = motion === "running"
+        ? ""
+        : (run.ended_clock ? ` · ${motion === "done" ? "concluiu" : "parou"} ${esc(run.ended_clock)}` : "");
+      const agentBit = run.agents_total
+        ? ` · ${run.agents_total} agente${run.agents_total === 1 ? "" : "s"} disparado${run.agents_total === 1 ? "" : "s"}`
+        : " · nenhum agente disparado";
+      const last = run.last_agent;
+      const lastBit = last
+        ? ` · último ${esc(last.label)} às ${esc(last.clock)}${last.fresh ? " · AGENTE NOVO" : ""}`
+        : "";
+      document.getElementById("beacon-sub").innerHTML =
+        `começou ${esc(run.started_clock || "—")} · ${verb} ${tickSpan(run.started, run.ended)}${endBit}${agentBit}${lastBit}` +
+        (motion === "stopped" && run.stop_reason ? `<br>${esc(run.stop_reason)}` : "");
+
       const m = d.meta || {};
       document.getElementById("runline").innerHTML = [
         m.project && `<span>projeto <strong>${esc(m.project)}</strong></span>`,
         m.engine && `<span>engine <strong>${esc(m.engine)}</strong></span>`,
-        m.status && `<span>status <strong>${esc(m.status)}</strong></span>`,
+        run.tree_phase && `<span>fase <strong>${esc(run.tree_phase)}</strong> na árvore</span>`,
+        !run.tree_phase && m.pid && `<span>pid <strong>${esc(m.pid)}</strong> ${run.alive ? "vivo" : "morto"}</span>`,
         m.activity && `<span>${esc(m.activity)}</span>`,
         m.run && `<span>${esc(m.run)}</span>`
       ].filter(Boolean).join("");
 
-      document.getElementById("strip").innerHTML = (d.phases || []).map(p =>
-        `<div class="pchip ${p.status}"><div class="n">F${p.num} · ${esc(p.status)}</div><div class="t">${esc(p.title)}</div></div>`
-      ).join("");
+      const agents = (d.agents || []).slice().reverse();
+      const newestAt = agents.length ? Number(agents[0].at) : 0;
+      document.getElementById("agents").innerHTML = agents.map(a => {
+        const fresh = motion === "running" && Number(a.at) === newestAt && (nowEpoch() - newestAt) < 20;
+        return `
+        <div class="agent${fresh ? " fresh" : ""}" data-fresh="${a.at}">
+          <b>${esc(a.clock)}</b>
+          <span>fase ${esc(a.phase)} · ciclo ${esc(a.cycle)}</span>
+          <span>${esc(a.label)}</span>
+          ${fresh ? `<span class="tag">agente novo</span>` : `<span></span>`}
+        </div>`;
+      }).join("");
+
+      document.getElementById("strip").innerHTML = (d.phases || []).map(p => {
+        const visual = p.visual || p.status;
+        const began = p.t0 ? ` · ${esc(wall(p.t0))}` : "";
+        return `<div class="pchip ${visual}"><div class="n">F${p.num} · ${esc(pillLabel(visual))}${began}</div><div class="t">${esc(p.title)}</div></div>`;
+      }).join("");
 
       const cols = { backlog: [], progress: [], done: [] };
-      (d.phases || []).forEach(p => cols[colOf(p.status)].push(p));
+      (d.phases || []).forEach(p => cols[colOf(p.visual || p.status)].push(p));
+      const progressMotion = cols.progress.some(p => (p.visual || p.status) === "running")
+        ? "running"
+        : (cols.progress.length ? "stopped" : "");
+      document.getElementById("progress-title").textContent = progressMotion === "stopped" ? "Parado" : "Em execução";
+      document.getElementById("h-progress").className = progressMotion;
+      document.getElementById("h-done").className = cols.done.length ? "done" : "";
       for (const [id, list] of Object.entries(cols)) {
         document.getElementById("n-" + id).textContent = list.length;
         document.getElementById(id).innerHTML = list.length
           ? list.map(card).join("")
           : `<div class="idle">vazio</div>`;
       }
+      paintClocks();
     }
 
     async function tick() {
       try {
         const r = await fetch("/state.json?ts=" + Date.now(), { cache: "no-store" });
-        render(await r.json());
+        const d = await r.json();
+        const key = d && !d.idle ? stableKey(d) : "idle";
+        if (key !== lastKey) {
+          lastKey = key;
+          render(d);
+        } else if (d && d.now) {
+          clockBase = { serverNow: d.now, clientMs: Date.now() };
+          motion = (d.run && d.run.motion) || motion;
+        }
       } catch (e) {
         document.getElementById("task-meta").textContent = "board offline";
       }
     }
     tick();
     setInterval(tick, 1000);
+    setInterval(paintClocks, 250);
   </script>
 </body>
 </html>

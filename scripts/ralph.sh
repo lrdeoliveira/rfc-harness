@@ -37,8 +37,11 @@
 #   --board                  Kanban web em 127.0.0.1:3847 (ralph-board.py)
 #
 # Observabilidade:
-#   O estado do run e SEMPRE publicado em .phases/state/ (run.tsv + live.tsv),
-#   com ou sem --dashboard. Para acompanhar de outro terminal:
+#   O estado do run e SEMPRE publicado em .phases/state/ (run.tsv + live.tsv +
+#   agents.tsv). agents.tsv ganha uma linha cada vez que uma sessao de agente
+#   e disparada (implementacao, correcao, verificador, retomada). O Kanban
+#   pinta amarelo em execucao, vermelho parado e verde concluido.
+#   Para acompanhar de outro terminal:
 #       ./ralph-watch.sh /caminho/do/repo
 #   Se detect-project.sh estiver ao lado deste script, o preflight publica a
 #   stack OBSERVED (META stack/env/branch) no painel. Cada ciclo grava um
@@ -196,6 +199,7 @@ MANIFEST="$PHASES_DIR/manifest.txt"
 PROGRESS_FILE="$PHASES_DIR/.progress"
 RUN_STATE="$STATE_DIR/run.tsv"
 LIVE_STATE="$STATE_DIR/live.tsv"
+AGENTS_STATE="$STATE_DIR/agents.tsv"
 RALPH_LOG="$LOG_DIR/ralph.log"
 
 MAX_LIMIT_WAITS="${RALPH_MAX_LIMIT_WAITS:-20}"
@@ -794,9 +798,32 @@ state_flush() {
 
 state_meta() { META[$1]="$2"; state_flush; }
 
+# Cada volta de run_engine e uma sessao nova de agente (implementacao,
+# correcao, verificador ou retomada depois do limite de uso). O quadro le
+# agents.tsv para dizer a hora em que o agente foi disparado.
+note_agent_spawn() {
+  local mode="$1" why="$2"
+  local n=0
+  [[ "${META[agents]:-}" =~ ^[0-9]+$ ]] && n="${META[agents]}"
+  n=$((n + 1))
+  META[agents]="$n"
+  META[agent_at]="$(date +%s)"
+  META[agent_mode]="$mode"
+  META[agent_phase]="${RALPH_PHASE_NUM:-}"
+  META[agent_cycle]="${RALPH_PHASE_ATTEMPT:-}"
+  META[agent_why]="$why"
+  META[activity]="agente disparado · $why"
+  mkdir -p "$STATE_DIR"
+  printf '%s\t%s\t%s\t%s\t%s\n' \
+    "${META[agent_at]}" "${META[agent_phase]}" "${META[agent_cycle]}" "$mode" "$why" \
+    >> "$AGENTS_STATE"
+  state_flush
+}
+
 state_init() {
   mkdir -p "$STATE_DIR"
   : > "$LIVE_STATE"
+  : > "$AGENTS_STATE"
 
   META=(
     [project]="$(basename "$(pwd)")"
@@ -820,6 +847,12 @@ state_init() {
     [activity]=""
     [last_error]=""
     [note]=""
+    [agents]="0"
+    [agent_at]=""
+    [agent_mode]=""
+    [agent_phase]=""
+    [agent_cycle]=""
+    [agent_why]=""
   )
 
   local file num title i t
@@ -1740,7 +1773,15 @@ run_engine() {
     model_args=(--model "$VERIFY_MODEL")
   fi
 
+  local why="implementacao"
+  if [ "$mode" = "verify" ]; then
+    why="verificador"
+  elif [ "${RALPH_PHASE_ATTEMPT:-1}" -gt 1 ]; then
+    why="correcao"
+  fi
+
   while true; do
+    note_agent_spawn "$mode" "$why"
     local rc=0
 
     if [[ "$ENGINE" == "codex" ]]; then
@@ -1828,6 +1869,7 @@ run_engine() {
     local reset_epoch
     if reset_epoch=$(detect_usage_limit "$log_file"); then
       wait_for_reset "$reset_epoch"
+      why="retomada"
       continue
     fi
 
