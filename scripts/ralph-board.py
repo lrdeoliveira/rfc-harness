@@ -300,7 +300,9 @@ def enrich_from_phases_dir(repo: Path, data: dict) -> None:
 
 _PHASE_HEAD = re.compile(r"^##\s+Phase\s+(\d+)\b", re.I)
 _TASK_BOX = re.compile(r"^- \[([ xX])\]\s+")
-_GIT_PHASE = re.compile(r"fase\s+(\d+)\)\s*$", re.I)
+# Commit do proprio ralph (`feat(phase-N): titulo`) ou commit feito a mao que
+# termina em `fase N)`. `wip(phase-N)` fica de fora: e fase incompleta.
+_GIT_PHASE = re.compile(r"^feat\(phase-(\d+)\):|fase\s+(\d+)\)\s*$", re.I)
 
 
 def spec_task_checks(repo: Path, input_rel: str) -> dict[str, list[bool]]:
@@ -328,7 +330,8 @@ def spec_task_checks(repo: Path, input_rel: str) -> dict[str, list[bool]]:
 
 
 def git_phase_spans(repo: Path) -> dict[str, tuple[int, int]]:
-    """Começo e fim de cada fase pelo git. O fim é o commit `fase N`.
+    """Começo e fim de cada fase pelo git. O fim é o commit da fase:
+    `feat(phase-N): ...` do ralph ou um commit terminado em `fase N)`.
     O começo é o fim da fase anterior — não o relógio do run que morreu."""
     try:
         out = subprocess.check_output(
@@ -346,7 +349,7 @@ def git_phase_spans(repo: Path) -> dict[str, tuple[int, int]]:
         match = _GIT_PHASE.search(subject.strip())
         if not match or not ts.isdigit() or not sha:
             continue
-        ends.setdefault(str(int(match.group(1))), (int(ts), sha))
+        ends.setdefault(str(int(match.group(1) or match.group(2))), (int(ts), sha))
     if not ends:
         return {}
     order = sorted(ends, key=lambda n: int(n))
